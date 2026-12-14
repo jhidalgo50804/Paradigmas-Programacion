@@ -35,7 +35,8 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddSingleton<GrafoService>();
 builder.Services.AddSingleton<TrieService>();
 builder.Services.AddSingleton<SeguridadService>();
-
+builder.Services.AddScoped<RecomendadorService>();
+builder.Services.AddScoped<OptimizadorGeneticoService>();
 
 
 var app = builder.Build();

@@ -1,4 +1,4 @@
-﻿@model List<Publicacion>
+﻿@model List<CoffeConnect.Models.PublicacionFeedViewModel>
 @{
     Layout = "_Layout";
 }
@@ -16,7 +16,7 @@
         {
             <div class="card mb-3 rounded-4 shadow-sm border-0">
                 <div class="card-body">
-                    <small class="text-muted">@pub.User.NombreCompleto • @pub.FechaCreacion.ToString("dd MMM")</small>
+                    <small class="text-muted">@pub.NombreAutor • @pub.FechaCreacion.ToString("dd MMM")</small>
                     <span class="badge bg-light text-dark border ms-2">@pub.Tema</span>
                     <h5 class="mt-2 fw-bold">@pub.Titulo</h5>
                     <p>@pub.Descripcion</p>
@@ -28,14 +28,14 @@
                     <div class="d-flex gap-2">
                         <form asp-action="Like" method="post">
                             <input type="hidden" name="id" value="@pub.Id" />
-                            <button class="btn btn-outline-danger btn-sm"><i class="bi bi-heart-fill"></i> @pub.Likes.Count</button>
+                            <button class="btn btn-outline-danger btn-sm"><i class="bi bi-heart-fill"></i> @pub.TotalLikes</button>
                         </form>
-                        <span class="btn btn-light btn-sm"><i class="bi bi-chat"></i> @pub.Comentarios.Count</span>
+                        <span class="btn btn-light btn-sm"><i class="bi bi-chat"></i> @pub.UltimosComentarios.Count</span>
                     </div>
                     <hr />
-                    @foreach (var c in pub.Comentarios)
+                    @foreach (var c in pub.UltimosComentarios)
                     {
-                        <p class="mb-1"><b>@c.User.NombreCompleto:</b> @c.Texto</p>
+                        <p class="mb-1"><b>@c.NombreAutor:</b> @c.Texto</p>
                     }
                     <form asp-action="Comentar" method="post" class="d-flex gap-2 mt-2">
                         <input type="hidden" name="publicacionId" value="@pub.Id" />

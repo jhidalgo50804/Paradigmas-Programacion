@@ -1,0 +1,32 @@
+﻿@{
+    ViewData["Title"] = "Nueva Enfermedad";
+}
+<div class="container mt-4" style="max-width:600px;">
+    <h2>Nueva Enfermedad del Café</h2>
+    <form asp-action="CrearEnfermedad" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <div class="mb-3">
+            <label>Título</label>
+            <input name="Titulo" class="form-control" placeholder="Ej: Roya del Café" required />
+        </div>
+        <div class="mb-3">
+            <label>Descripción</label>
+            <textarea name="Descripcion" class="form-control" rows="4" placeholder="Síntomas, tratamiento, prevención..." required></textarea>
+        </div>
+        <div class="mb-3">
+            <label>Zona</label>
+            <input name="Zona" class="form-control" placeholder="Ej: San José, Zona Sur, Alajuela" required />
+        </div>
+        <div class="mb-3">
+            <label>Fecha</label>
+            <input type="text" class="form-control" value="@DateTime.Now.ToString("dd/MM/yyyy")" disabled />
+            <small class="text-muted">Se guarda automática con la fecha de hoy</small>
+        </div>
+        <div class="mb-3">
+            <label>Foto</label>
+            <input type="file" name="Imagen" class="form-control" accept="image/*" />
+        </div>
+        <button class="btn btn-success">Guardar Enfermedad</button>
+        <a href="/Admin/Enfermedades" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>

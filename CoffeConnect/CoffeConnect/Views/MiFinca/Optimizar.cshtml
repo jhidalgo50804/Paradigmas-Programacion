@@ -1,0 +1,27 @@
+﻿@model CoffeConnect.Services.SolucionSiembra
+@{
+    Layout = "_Layout";
+}
+
+<div class="container mt-4">
+    <h3 class="fw-bold">Optimizador Genético de Siembra</h3>
+    <p class="text-muted">El algoritmo probó 2,000 combinaciones (40 soluciones x 50 generaciones) y esta es la mejor para TU finca.</p>
+
+    <div class="card rounded-4 shadow-sm border-0 p-4 mb-4" style="background: linear-gradient(135deg, #3A8A4E, #2A6B3A); color:white;">
+        <h4 class="fw-bold">Ganancia estimada: ₡@Model.GananciaEstimada.ToString("N0")</h4>
+        <p class="mb-0">Fitness: @Model.Fitness.ToString("N0") | Pérdida por plagas: ₡@Model.CostoPlagas.ToString("N0")</p>
+        <small>@Model.Explicacion</small>
+    </div>
+
+    @foreach (var kv in Model.Distribucion.OrderByDescending(x => x.Value))
+    {
+        var porcentaje = Model.Distribucion.Values.Sum() > 0 ? kv.Value / Model.Distribucion.Values.Sum() * 100 : 0;
+        <div class="card rounded-4 shadow-sm border-0 p-3 mb-2">
+            <div class="d-flex justify-content-between"><b>@kv.Key</b><b>@kv.Value manzanas (@porcentaje.ToString("N0")%)</b></div>
+            <div class="progress mt-2"><div class="progress-bar bg-success" style="width:@porcentaje%"></div></div>
+        </div>
+    }
+
+    <a href="/MiFinca/Optimizar" class="btn btn-success w-100 mt-3">🔄 Volver a optimizar</a>
+    <small class="text-muted d-block text-center mt-2">Cada vez que le das, el algoritmo evoluciona diferente, como en la vida real.</small>
+</div>

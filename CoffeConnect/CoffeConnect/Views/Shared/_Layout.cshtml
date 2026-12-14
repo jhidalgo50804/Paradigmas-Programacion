@@ -21,17 +21,24 @@
                 <div class="collapse navbar-collapse" id="navbarMain">
                     <ul class="navbar-nav me-auto">
 
-                        <a asp-controller="Mercado" asp-action="MisProductos" class="nav-item-coffe"><i class="bi bi-bag-check"></i> Mis productos</a>
+                  
 
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="Index">Inicio</a>
-                        </li>
-                        @if (User.Identity.IsAuthenticated)
+
+                        @if (User.Identity?.Name == "admin@coffeconnect.com")
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Home" asp-action="Dashboard">Dashboard</a>
+                                <a class="nav-link" href="/Admin">⚙️ Admin</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/Admin/Enfermedades">Gestionar Enfermedades</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/Admin/Recursos">Gestionar Recursos</a>
                             </li>
                         }
+
+
+                    
                     </ul>
                     <ul class="navbar-nav ms-auto">
                         @if (User.Identity.IsAuthenticated)
@@ -46,7 +53,7 @@
                                     <li><a class="dropdown-item text-danger" asp-controller="Account" asp-action="DeleteAccount"><i class="bi bi-trash"></i> Eliminar cuenta</a></li>
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
-                                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                        <form asp-controller="Account" asp-action="LogoutPost" method="post" class="d-inline">
                                             <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right"></i> Cerrar sesión</button>
                                         </form>
                                     </li>

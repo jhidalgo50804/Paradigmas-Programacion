@@ -1,0 +1,147 @@
+﻿@model CoffeConnect.Models.Finca
+@{
+    Layout = "_Layout";
+    var esCrear = Model.Id == 0;
+    ViewData["Title"] = esCrear ? "Registrar Mi Finca" : "Editar Mi Finca";
+    var accion = esCrear ? "Crear" : "Editar";
+}
+
+<div class="d-flex gap-4 mt-3">
+    @await Html.PartialAsync("_SidebarUsuario")
+
+    <div class="flex-grow-1">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="fw-bold mb-0"> @ViewData["Title"]</h3>
+            @if (!esCrear)
+            {
+                <a href="/MiFinca" class="btn btn-secondary px-4" style="border-radius:10px;">Cancelar</a>
+            }
+        </div>
+        <p class="text-muted small">Llena los datos de tu finca. Puedes editarlos cuando quieras.</p>
+
+        <div class="card rounded-4 shadow-sm border-0">
+            <div class="card-body p-4">
+                <form asp-action="@accion" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+
+                    <h6 class="fw-bold mt-1"> Datos Básicos</h6>
+                    <div class="mb-3">
+                        <label class="small fw-bold">Nombre de la Finca *</label>
+                        <input asp-for="NombreFinca" class="form-control" placeholder="Ej: Finca La Esperanza" required style="border-radius:10px;" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="small fw-bold">Ubicación *</label>
+                        <input asp-for="Ubicacion" class="form-control" placeholder="Ej: Pérez Zeledón, San José" required style="border-radius:10px;" />
+                    </div>
+
+                    <h6 class="fw-bold mt-4"> Terreno y Producción</h6>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="small fw-bold">Terreno Total (mz) *</label>
+                            <input asp-for="CantidadTerreno" type="number" step="0.01" class="form-control" required style="border-radius:10px;" />
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="small fw-bold">Sembrado en Café (mz) *</label>
+                            <input asp-for="TerrenoSembradoCafe" type="number" step="0.01" class="form-control" required style="border-radius:10px;" />
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="small fw-bold">Producción / Mz (fanegas) *</label>
+                            <input asp-for="ProduccionPorManzana" type="number" step="0.01" class="form-control" required style="border-radius:10px;" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="small fw-bold">Cantidad de Plantas</label>
+                            <input asp-for="CantidadPlantas" type="number" class="form-control" style="border-radius:10px;" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="small fw-bold">Cantidad de Trabajadores</label>
+                            <input asp-for="CantidadTrabajadores" type="number" class="form-control" style="border-radius:10px;" />
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold mt-4"> Datos del Café</h6>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="small fw-bold">Variedad de Café</label>
+                            <select asp-for="VariedadCafe" class="form-select" style="border-radius:10px;">
+                                <option value="">Seleccione...</option>
+                                <option>Caturra</option>
+                                <option>Catuaí</option>
+                                <option>Geisha</option>
+                                <option>Typica</option>
+                                <option>Bourbon</option>
+                                <option>Otra</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="small fw-bold">Altitud (msnm)</label>
+                            <input asp-for="Altitud" type="number" class="form-control" placeholder="Ej: 1200" style="border-radius:10px;" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="small fw-bold">Tipo de Suelo</label>
+                            <select asp-for="TipoSuelo" class="form-select" style="border-radius:10px;">
+                                <option value="">Seleccione...</option>
+                                <option>Franco</option>
+                                <option>Arcilloso</option>
+                                <option>Arenoso</option>
+                                <option>Volcánico</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="small fw-bold">Sistema de Riego</label>
+                            <select asp-for="SistemaRiego" class="form-select" style="border-radius:10px;">
+                                <option value="">Seleccione...</option>
+                                <option>Lluvia</option>
+                                <option>Goteo</option>
+                                <option>Aspersión</option>
+                                <option>Gravedad</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="small fw-bold">Fecha de Siembra</label>
+                        <input asp-for="FechaSiembra" type="date" class="form-control" style="border-radius:10px;" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="small fw-bold">Certificaciones</label>
+                        <input asp-for="Certificaciones" class="form-control" placeholder="Ej: Orgánico, Rainforest Alliance" style="border-radius:10px;" />
+                    </div>
+
+                    <h6 class="fw-bold mt-4"> Plagas</h6>
+                    <div class="mb-3">
+                        <label class="small fw-bold">Plagas más comunes *</label>
+                        <textarea asp-for="PlagasComunes" class="form-control" rows="3" placeholder="Ej: Roya, Broca, Ojo de gallo" required style="border-radius:10px;"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="small fw-bold">Notas / Observaciones</label>
+                        <textarea asp-for="Notas" class="form-control" rows="3" style="border-radius:10px;"></textarea>
+                    </div>
+
+                    <h6 class="fw-bold mt-4"> Fotos de la Finca (3 fotos)</h6>
+                    <div class="row">
+                        @for (int i = 1; i <= 3; i++)
+                        {
+                            var fotoActual = i == 1 ? Model.Foto1Url : i == 2 ? Model.Foto2Url : Model.Foto3Url;
+                            <div class="col-md-4 mb-3">
+                                <label class="small fw-bold">Foto @i</label>
+                                <input type="file" name="Foto@(i)" class="form-control" accept="image/*" style="border-radius:10px;" />
+                                @if (!string.IsNullOrEmpty(fotoActual))
+                                {
+                                    <img src="@fotoActual" class="mt-2 rounded-4 w-100" style="height:110px; object-fit:cover;" />
+                                    <small class="d-block text-muted">Si no subes una nueva, se queda esta.</small>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <button class="btn w-100 text-white px-4 py-2 mt-3" style="background:#3A8A4E; border-radius:10px;">
+                        @(esCrear ? "💾 Guardar Mi Finca" : "💾 Actualizar Mi Finca")
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

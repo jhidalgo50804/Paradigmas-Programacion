@@ -1,0 +1,88 @@
+﻿@model CoffeConnect.Models.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Panel Admin";
+}
+
+<div class="container mt-4">
+    <h2>Panel de Administración</h2>
+    <p class="text-muted">Bienvenido, Admin - CoffeConnect</p>
+
+    @* TARJETAS DE ESTADÍSTICAS *@
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white p-3">
+                <h5>👥 Usuarios</h5>
+                <h2>@Model.TotalUsuarios</h2>
+                <small>+@Model.UsuariosNuevosHoy hoy</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white p-3">
+                <h5>📝 Publicaciones</h5>
+                <h2>@Model.TotalPublicaciones</h2>
+                <small>+@Model.PublicacionesHoy hoy</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-danger text-white p-3">
+                <h5>❤️ Likes</h5>
+                <h2>@Model.TotalLikes</h2>
+                <small>Total de reacciones</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-dark p-3">
+                <h5>💬 Comentarios</h5>
+                <h2>@Model.TotalComentarios</h2>
+                <small>Total de comentarios</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-dark text-white p-3">
+                <h5>🛒 Productos en Mercado</h5>
+                <h2>@Model.TotalProductosMercado</h2>
+                <small>Productos publicados</small>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <h4>Últimas Publicaciones</h4>
+            <table class="table table-striped">
+                <thead><tr><th>Título</th><th>Autor</th><th>Likes</th><th>Fecha</th></tr></thead>
+                <tbody>
+                    @foreach (var p in Model.UltimasPublicaciones)
+                    {
+                        <tr>
+                            <td>@p.Titulo</td>
+                            <td>@p.NombreAutor</td>
+                            <td>❤️ @p.TotalLikes | 💬 @p.TotalComentarios</td>
+                            <td>@p.FechaCreacion.ToString("dd/MM/yyyy")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="col-md-6">
+            <h4>Top Usuarios que más publican</h4>
+            <table class="table table-striped">
+                <thead><tr><th>Nombre</th><th>Email</th><th>Región</th><th>Publicaciones</th></tr></thead>
+                <tbody>
+                    @foreach (var u in Model.TopUsuarios)
+                    {
+                        <tr>
+                            <td>@u.Nombre</td>
+                            <td>@u.Email</td>
+                            <td>@u.Region</td>
+                            <td>@u.TotalPublicaciones</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <a href="/Home" class="btn btn-secondary mt-3">Ver como Usuario Normal</a>
+</div>

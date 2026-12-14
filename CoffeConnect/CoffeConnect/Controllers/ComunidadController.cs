@@ -30,28 +30,56 @@ namespace CoffeConnect.Controllers
 
         public async Task<IActionResult> Index(string? q)
         {
-            _grafo.CargarDesdeDB(_context);
+            var miId = _userManager.GetUserId(User)!;
 
-            _trie.Limpiar();
-            var todas = await _context.Publicaciones.ToListAsync();
-            foreach (var p in todas) { _trie.Insertar(p.Titulo, p.Id); _trie.Insertar(p.Tema, p.Id); }
+            IQueryable<Publicacion> query = _context.Publicaciones.AsNoTracking();
 
-            List<Publicacion> pubs;
             if (!string.IsNullOrWhiteSpace(q))
             {
                 var ids = _trie.Buscar(q);
-                pubs = await _context.Publicaciones.Include(p => p.User).Include(p => p.Likes).Include(p => p.Comentarios).ThenInclude(c => c.User)
-                       .Where(p => ids.Contains(p.Id)).OrderByDescending(p => p.FechaCreacion).ToListAsync();
-            }
-            else
-            {
-                pubs = await _context.Publicaciones.Include(p => p.User).Include(p => p.Likes).Include(p => p.Comentarios).ThenInclude(c => c.User)
-                       .OrderByDescending(p => p.FechaCreacion).ToListAsync();
+                if (!ids.Any()) ids = new List<int> { -1 };
+                query = query.Where(p => ids.Contains(p.Id));
             }
 
-            var miId = _userManager.GetUserId(User);
+            var pubs = await query
+                .OrderByDescending(p => p.FechaCreacion)
+                .Select(p => new PublicacionFeedViewModel
+                {
+                    Id = p.Id,
+                    Titulo = p.Titulo,
+                    Tema = p.Tema,
+                    Descripcion = p.Descripcion,
+                    ImagenUrl = p.ImagenUrl,
+                    FechaCreacion = p.FechaCreacion,
+                    NombreAutor = p.User.NombreCompleto,
+                    RegionAutor = p.User.Region,
+                    TotalLikes = p.Likes.Count(),
+                    TotalComentarios = p.Comentarios.Count(),
+                    YoLeDiLike = p.Likes.Any(l => l.UserId == miId),
+                    UltimosComentarios = p.Comentarios
+                        .OrderByDescending(c => c.Fecha)
+                        .Take(3)
+                        .Select(c => new ComentarioFeedViewModel
+                        {
+                            Texto = c.Texto,
+                            Fecha = c.Fecha,
+                            NombreAutor = c.User.NombreCompleto
+                        }).ToList()
+                })
+                .Take(20)
+                .ToListAsync();
+
             var idsSugeridos = _grafo.QuizasConozcas(miId);
-            var usuariosSugeridos = await _context.Users.Where(u => idsSugeridos.Contains(u.Id)).ToListAsync();
+            var usuariosSugeridos = await _context.Users
+                .AsNoTracking()
+                .Where(u => idsSugeridos.Contains(u.Id))
+                .Select(u => new UsuarioSugeridoViewModel
+                {
+                    Id = u.Id,
+                    NombreCompleto = u.NombreCompleto,
+                    Region = u.Region
+                })
+                .ToListAsync();
 
             ViewBag.Sugeridos = usuariosSugeridos;
             ViewBag.Query = q;
@@ -67,6 +95,7 @@ namespace CoffeConnect.Controllers
             if (string.IsNullOrWhiteSpace(q)) return Json(new List<int>());
             var ids = _trie.Buscar(q);
             var resultados = _context.Publicaciones
+                .AsNoTracking()
                 .Where(p => ids.Contains(p.Id))
                 .Select(p => new { id = p.Id, titulo = p.Titulo })
                 .Take(5).ToList();
@@ -74,41 +103,42 @@ namespace CoffeConnect.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Crear(string Titulo, string Tema, string Descripcion, IFormFile Imagen)
+        public async Task<IActionResult> Crear(string Titulo, string Tema, string Descripcion, IFormFile? Imagen)
         {
             var user = await _userManager.GetUserAsync(User);
+            if (user == null) return RedirectToAction("Index");
+
             string? url = null;
-            if (Imagen != null)
+            if (Imagen != null && Imagen.Length > 0)
             {
                 var fileName = Guid.NewGuid() + Path.GetExtension(Imagen.FileName);
-                var path = Path.Combine(_env.WebRootPath, "uploads", fileName);
-                Directory.CreateDirectory(Path.Combine(_env.WebRootPath, "uploads"));
+                var uploads = Path.Combine(_env.WebRootPath, "uploads");
+                Directory.CreateDirectory(uploads);
+                var path = Path.Combine(uploads, fileName);
                 using (var stream = new FileStream(path, FileMode.Create))
                 {
                     await Imagen.CopyToAsync(stream);
                 }
                 url = "/uploads/" + fileName;
             }
-            var pub = new Publicacion { Titulo = Titulo, Tema = Tema, Descripcion = Descripcion, ImagenUrl = url, UserId = user.Id };
+            var pub = new Publicacion { Titulo = Titulo, Tema = Tema, Descripcion = Descripcion, ImagenUrl = url, UserId = user.Id, FechaCreacion = DateTime.Now };
             _context.Add(pub);
             await _context.SaveChangesAsync();
+
+            // Actualiza Trie y Grafo solo con la nueva, NO recargues todo
+            _trie.Insertar(pub.Titulo, pub.Id);
+            _trie.Insertar(pub.Tema, pub.Id);
+
             return RedirectToAction("Index");
         }
 
         [HttpPost]
         public async Task<IActionResult> Like(int id)
         {
-            var userId = _userManager.GetUserId(User);
-
-            // Tabla Hash
-            if (_seguridad.EsLikeDuplicado(userId, id)) return RedirectToAction("Index");
-
-            var publicacion = await _context.Publicaciones.FindAsync(id);
-            if (publicacion == null) return RedirectToAction("Index");
+            var userId = _userManager.GetUserId(User)!;
 
             var existe = await _context.Likes.FirstOrDefaultAsync(l => l.PublicacionId == id && l.UserId == userId);
 
-            // Grafo no dirigido        
             if (existe == null)
                 _context.Likes.Add(new Like { PublicacionId = id, UserId = userId });
             else
@@ -121,9 +151,8 @@ namespace CoffeConnect.Controllers
         [HttpPost]
         public async Task<IActionResult> Comentar(int publicacionId, string texto)
         {
-            var userId = _userManager.GetUserId(User);
+            var userId = _userManager.GetUserId(User)!;
 
-            // Tabla Hash
             if (!_seguridad.PuedeComentar(userId))
             {
                 TempData["Error"] = "Espera 10 segundos entre comentarios.";
@@ -136,12 +165,9 @@ namespace CoffeConnect.Controllers
             {
                 PublicacionId = publicacionId,
                 Texto = texto,
-                UserId = userId
+                UserId = userId,
+                Fecha = DateTime.Now
             });
-
-            var pub = await _context.Publicaciones.FindAsync(publicacionId);
-            if (pub != null)
-              
 
             await _context.SaveChangesAsync();
             return RedirectToAction("Index");

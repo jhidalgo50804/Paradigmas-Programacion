@@ -14,6 +14,12 @@ namespace CoffeConnect.Data
         public DbSet<Producto> Productos { get; set; }
         public DbSet<Compra> Compras { get; set; }
 
+        public DbSet<EnfermedadCafe> EnfermedadesCafe { get; set; }
+
+        public DbSet<Finca> Fincas { get; set; }
+
+        public DbSet<Recurso> Recursos { get; set; }
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);

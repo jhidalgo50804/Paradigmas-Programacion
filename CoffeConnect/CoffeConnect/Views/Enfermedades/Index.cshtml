@@ -1,0 +1,66 @@
+﻿@model List<CoffeConnect.Models.EnfermedadCafe>
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Enfermedades del Café";
+}
+
+<div class="d-flex gap-4 mt-3">
+    @await Html.PartialAsync("_SidebarUsuario")
+
+    <div class="flex-grow-1">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+            <h3 class="fw-bold mb-0">Enfermedades del Café</h3>
+        </div>
+        <p class="text-muted small">Información publicada por el administrador para caficultores.</p>
+
+        @* FILTROS - MISMO ESTILO *@
+        <form method="get" class="row g-2 mb-4">
+            <div class="col-md-5">
+                <input name="q" value="@ViewBag.Query" class="form-control" placeholder="Buscar por nombre..." style="border-radius:10px;" />
+            </div>
+            <div class="col-md-4">
+                <select name="zona" class="form-select" style="border-radius:10px;">
+                    <option value="">Todas las zonas</option>
+                    @foreach (var z in (List<string>)ViewBag.Zonas)
+                    {
+                        <option value="@z" selected="@(ViewBag.Zona == z)">@z</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button class="btn w-100 text-white" style="background:#3A8A4E; border-radius:10px;">Filtrar</button>
+            </div>
+        </form>
+
+        <div class="row">
+            @foreach (var e in Model)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card rounded-4 h-100 shadow-sm border-0">
+                        @if (!string.IsNullOrEmpty(e.ImagenUrl))
+                        {
+                            <img src="@e.ImagenUrl" class="card-img-top rounded-top-4" style="height:180px; object-fit:cover;" />
+                        }
+                        else
+                        {
+                            <img src="https://via.placeholder.com/300" class="card-img-top rounded-top-4" style="height:180px; object-fit:cover;" />
+                        }
+                        <div class="card-body">
+                            <h6 class="fw-bold">@e.Titulo</h6>
+                            <span class="badge bg-warning text-dark mb-2">📍 @e.Zona</span>
+                            <small class="d-block text-muted">📅 @e.Fecha.ToString("dd/MM/yyyy")</small>
+                            <p class="small text-muted mt-2">@e.Descripcion</p>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="card rounded-4 shadow-sm border-0 p-4 text-center">
+                <p class="text-muted mb-0">Aún no hay enfermedades publicadas.</p>
+            </div>
+        }
+    </div>
+</div>

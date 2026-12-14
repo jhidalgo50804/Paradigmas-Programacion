@@ -1,0 +1,41 @@
+﻿@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Nuevo Recurso";
+}
+
+<div class="container mt-4" style="max-width:600px;">
+    <h3 class="fw-bold">Nuevo Recurso</h3>
+    <div class="card rounded-4 shadow-sm border-0 mt-3">
+        <div class="card-body p-4">
+            <form asp-action="CrearRecurso" method="post">
+                @Html.AntiForgeryToken()
+                <div class="mb-3">
+                    <label class="small fw-bold">Título *</label>
+                    <input name="Titulo" class="form-control" placeholder="Ej: Guía para combatir la Roya" required style="border-radius:10px;" />
+                </div>
+                <div class="mb-3">
+                    <label class="small fw-bold">Descripción *</label>
+                    <textarea name="Descripcion" class="form-control" rows="3" placeholder="De qué trata el recurso..." required style="border-radius:10px;"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="small fw-bold">Categoría</label>
+                    <select name="Categoria" class="form-select" style="border-radius:10px;">
+                        <option value="">Seleccione...</option>
+                        <option>Artículo</option>
+                        <option>Guía</option>
+                        <option>Video</option>
+                        <option>PDF</option>
+                        <option>Curso</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="small fw-bold">Link *</label>
+                    <input name="Link" class="form-control" placeholder="https://ejemplo.com/articulo" required style="border-radius:10px;" />
+                    <small class="text-muted">Puede ser un artículo, video de YouTube, PDF, etc.</small>
+                </div>
+                <button class="btn w-100 text-white" style="background:#3A8A4E; border-radius:10px;">Guardar Recurso</button>
+                <a href="/Admin/Recursos" class="btn btn-secondary w-100 mt-2" style="border-radius:10px;">Cancelar</a>
+            </form>
+        </div>
+    </div>
+</div>

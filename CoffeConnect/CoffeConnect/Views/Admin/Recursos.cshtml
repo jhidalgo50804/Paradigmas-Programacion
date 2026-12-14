@@ -1,0 +1,39 @@
+﻿@model List<CoffeConnect.Models.Recurso>
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Gestionar Recursos";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold mb-0">Gestionar Recursos</h3>
+        <a href="/Admin/CrearRecurso" class="btn text-white px-4" style="background:#3A8A4E; border-radius:10px;">+ Nuevo Recurso</a>
+    </div>
+    <a href="/Admin" class="btn btn-secondary btn-sm mb-3" style="border-radius:10px;">← Volver al Dashboard</a>
+
+    <div class="row">
+        @foreach (var r in Model)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card rounded-4 h-100 shadow-sm border-0">
+                    <div class="card-body d-flex flex-column">
+                        <span class="badge bg-success align-self-start mb-2">@(r.Categoria ?? "Recurso")</span>
+                        <h6 class="fw-bold">@r.Titulo</h6>
+                        <p class="small text-muted flex-grow-1">@r.Descripcion</p>
+                        <a href="@r.Link" target="_blank" class="small d-block mb-2">@r.Link</a>
+                        <small class="text-muted">📅 @r.Fecha.ToString("dd/MM/yyyy")</small>
+                        <form asp-action="EliminarRecurso" method="post" class="mt-2" onsubmit="return confirm('¿Eliminar este recurso?')">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@r.Id" />
+                            <button class="btn btn-danger btn-sm w-100" style="border-radius:10px;">Eliminar</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    @if (!Model.Any())
+    {
+        <p class="text-muted">Aún no hay recursos. Crea el primero.</p>
+    }
+</div>

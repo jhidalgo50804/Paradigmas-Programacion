@@ -1,0 +1,101 @@
+﻿@model CoffeConnect.Models.Finca
+@{
+    Layout = "_Layout";
+    var porcentajeSembrado = Model.CantidadTerreno > 0 ? (Model.TerrenoSembradoCafe / Model.CantidadTerreno * 100) : 0;
+}
+
+<div class="d-flex gap-4 mt-3">
+    @await Html.PartialAsync("_SidebarUsuario")
+
+    <div class="flex-grow-1">
+        @if (TempData["Ok"] != null)
+        {
+            <div class="alert alert-success rounded-4">@TempData["Ok"]</div>
+        }
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold mb-0">🌱 @Model.NombreFinca</h3>
+                <p class="text-muted mb-0">📍 @Model.Ubicacion</p>
+            </div>
+            <a href="/MiFinca/Editar" class="btn text-white px-4" style="background:#3A8A4E; border-radius:10px;">✏️ Editar Mi Finca</a>
+            <a href="/MiFinca/Optimizar" class="btn text-white px-4" style="background:#3A8A4E; border-radius:10px;">✏️ Optimizar Mi Finca</a>
+        </div>
+
+        @* GALERÍA 3 FOTOS - MISMO ESTILO MERCADO *@
+        <div class="row">
+            @foreach (var foto in new[] { Model.Foto1Url, Model.Foto2Url, Model.Foto3Url })
+            {
+                @if (!string.IsNullOrEmpty(foto))
+                {
+                    <div class="col-md-4 mb-4">
+                        <div class="card rounded-4 h-100 shadow-sm border-0 overflow-hidden">
+                            <img src="@foto" class="card-img-top" style="height:200px; object-fit:cover;" />
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+
+        @* TARJETAS RÁPIDAS *@
+        <div class="row">
+            <div class="col-md-3 mb-4">
+                <div class="card rounded-4 h-100 shadow-sm border-0 p-3 text-center">
+                    <h6 class="text-muted">🌍 Terreno Total</h6>
+                    <h4 class="fw-bold">@Model.CantidadTerreno mz</h4>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card rounded-4 h-100 shadow-sm border-0 p-3 text-center text-white" style="background:#3A8A4E;">
+                    <h6>☕ Sembrado en Café</h6>
+                    <h4 class="fw-bold">@Model.TerrenoSembradoCafe mz</h4>
+                    <small>@porcentajeSembrado.ToString("N0")% del terreno</small>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card rounded-4 h-100 shadow-sm border-0 p-3 text-center">
+                    <h6 class="text-muted">📦 Producción / Mz</h6>
+                    <h4 class="fw-bold">@Model.ProduccionPorManzana fanegas</h4>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card rounded-4 h-100 shadow-sm border-0 p-3 text-center">
+                    <h6 class="text-muted">🌱 Plantas</h6>
+                    <h4 class="fw-bold">@(Model.CantidadPlantas?.ToString("N0") ?? "-")</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card rounded-4 h-100 shadow-sm border-0">
+                    <div class="card-body">
+                        <h6 class="fw-bold">Datos Generales</h6>
+                        <p class="small mb-1"><b>Variedad:</b> @Model.VariedadCafe</p>
+                        <p class="small mb-1"><b>Altitud:</b> @Model.Altitud msnm</p>
+                        <p class="small mb-1"><b>Tipo de Suelo:</b> @Model.TipoSuelo</p>
+                        <p class="small mb-1"><b>Sistema de Riego:</b> @Model.SistemaRiego</p>
+                        <p class="small mb-1"><b>Trabajadores:</b> @Model.CantidadTrabajadores</p>
+                        <p class="small mb-1"><b>Fecha Siembra:</b> @(Model.FechaSiembra?.ToString("dd/MM/yyyy") ?? "-")</p>
+                        <p class="small mb-0"><b>Certificaciones:</b> @Model.Certificaciones</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card rounded-4 shadow-sm border-0 mb-3" style="background:#FFF3CD;">
+                    <div class="card-body">
+                        <h6 class="fw-bold">🐛 Plagas más comunes</h6>
+                        <p class="small mb-0">@Model.PlagasComunes</p>
+                    </div>
+                </div>
+                <div class="card rounded-4 shadow-sm border-0">
+                    <div class="card-body">
+                        <h6 class="fw-bold">📝 Notas</h6>
+                        <p class="small mb-1">@Model.Notas</p>
+                        <small class="text-muted">Actualizado: @Model.FechaActualizacion.ToString("dd/MM/yyyy HH:mm")</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

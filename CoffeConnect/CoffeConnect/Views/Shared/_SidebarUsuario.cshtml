@@ -2,6 +2,8 @@
     var action = ViewContext.RouteData.Values["action"]?.ToString();
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     string IsActive(string ctrl, string act) => (controller == ctrl && action == act) ? "active" : "";
+    // Si quieres que quede activo aunque cambies de acción dentro del mismo controller, usa esta:
+    string IsActiveCtrl(string ctrl) => (controller == ctrl) ? "active" : "";
 }
 
 <style>
@@ -65,23 +67,23 @@
         <i class="bi bi-house"></i> Inicio
     </a>
 
-    <a asp-controller="Mercado" asp-action="Index" class="nav-item-coffe @IsActive("Mercado", "Index")">
+    <a asp-controller="Mercado" asp-action="Index" class="nav-item-coffe @IsActiveCtrl("Mercado")">
         <i class="bi bi-shop"></i> Mercado
     </a>
 
-    <a asp-controller="Alertas" asp-action="Index" class="nav-item-coffe @IsActive("Alertas", "Index")">
+    <a asp-controller="Enfermedades" asp-action="Index" class="nav-item-coffe @IsActiveCtrl("Enfermedades")">
         <i class="bi bi-exclamation-triangle"></i> Alertas de Enfermedades
     </a>
 
-    <a asp-controller="Comunidad" asp-action="Index" class="nav-item-coffe active">
+    <a asp-controller="Comunidad" asp-action="Index" class="nav-item-coffe @IsActiveCtrl("Comunidad")">
         <i class="bi bi-people"></i> Comunidad
     </a>
 
-    <a asp-controller="Finca" asp-action="Index" class="nav-item-coffe @IsActive("Finca", "Index")">
+    <a asp-controller="MiFinca" asp-action="Index" class="nav-item-coffe @IsActiveCtrl("MiFinca")">
         <i class="bi bi-geo-alt"></i> Mi Finca
     </a>
 
-    <a asp-controller="Recursos" asp-action="Index" class="nav-item-coffe @IsActive("Recursos", "Index")">
+    <a asp-controller="Recursos" asp-action="Index" class="nav-item-coffe @IsActiveCtrl("Recursos")">
         <i class="bi bi-book"></i> Recursos
     </a>
 </div>

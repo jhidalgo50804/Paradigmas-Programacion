@@ -1,85 +1,105 @@
-﻿@model List<Publicacion>
+﻿@model CoffeConnect.ViewModels.ViewModels.HomeDashboardViewModel
 @{
     Layout = "_Layout";
 }
+
 <div class="d-flex gap-4 mt-3 align-items-start">
-    @* IZQUIERDA *@
     @await Html.PartialAsync("_SidebarUsuario")
 
-    @* CENTRO *@
     <div class="flex-grow-1">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h3 class="fw-bold m-0">Comunidad</h3>
-            <button class="btn text-white px-4" style="background:#3A8A4E; border-radius:10px;" data-bs-toggle="modal" data-bs-target="#crearModal">
-                + Crear
-            </button>
+        @* SALUDO REAL *@
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4" style="background: linear-gradient(135deg, #3A8A4E, #2A6B3A); color: white;">
+            <h3 class="fw-bold m-0">Hola, @Model.NombreUsuario 👋</h3>
+            <p class="mb-0 opacity-75">
+                @if (Model.NombreFinca != null)
+                {
+                    <span>Tu finca <b>@Model.NombreFinca</b> en @Model.Ubicacion • @Model.CantidadTerreno manzanas (@Model.TerrenoSembradoCafe sembradas) tiene @Model.AlertasActivas alerta(s) y @Model.TotalProductos producto(s) en venta.</span>
+                }
+                else
+                {
+                    <span>Aún no tienes finca registrada. Tienes @Model.AlertasActivas alerta(s) y @Model.TotalProductos producto(s) en venta.</span>
+                }
+            </p>
+            <a href="/MiFinca" class="btn btn-light btn-sm mt-3 fw-bold">Ver mi finca →</a>
         </div>
 
-        @if (Model == null || !Model.Any())
+
+        @if (Model.PostsRecomendados.Any())
         {
-            <div class="card rounded-4 p-5 text-center border-0 shadow-sm">
-                <h5>🌱 Aún no hay publicaciones</h5>
-                <p class="text-muted">Sé el primero en compartir algo con la comunidad.</p>
-                <button class="btn text-white mx-auto" style="background:#3A8A4E;" data-bs-toggle="modal" data-bs-target="#crearModal">Crear primera publicación</button>
-            </div>
-        }
-        else
-        {
-            @foreach (var pub in Model)
-            {
-                <div class="card mb-3 rounded-4 shadow-sm border-0">
-                    <div class="card-body">
-                        <small class="text-muted">@(pub.User?.NombreCompleto ?? "Usuario") • @pub.FechaCreacion.ToString("dd MMM")</small>
-                        <span class="badge bg-light text-dark border ms-2">@pub.Tema</span>
-                        <h5 class="mt-2 fw-bold">@pub.Titulo</h5>
-                        <p>@pub.Descripcion</p>
-                        @if (!string.IsNullOrEmpty(pub.ImagenUrl))
-                        {
-                            <img src="@pub.ImagenUrl" class="img-fluid rounded-3 mb-3" style="max-height:300px; width:100%; object-fit:cover;" />
-                        }
-                        <div class="d-flex gap-2">
-                            <form asp-action="Like" method="post">
-                                <input type="hidden" name="id" value="@pub.Id" />
-                                <button class="btn btn-outline-danger btn-sm"><i class="bi bi-heart-fill"></i> @(pub.Likes?.Count ?? 0)</button>
-                            </form>
-                            <span class="btn btn-light btn-sm"><i class="bi bi-chat"></i> @(pub.Comentarios?.Count ?? 0)</span>
+            <div class="card rounded-4 shadow-sm border-0 mb-4 p-4" style="background:#FFF8E1;">
+                <h5 class="fw-bold">✨ Recomendado para ti</h5>
+                <small class="text-muted">Basado en tu finca @Model.NombreFinca • @Model.Ubicacion</small>
+                <div class="row g-3 mt-2">
+                    @foreach (var pub in Model.PostsRecomendados)
+                    {
+                        <div class="col-md-4">
+                            <div class="card rounded-4 h-100">
+                                @if (!string.IsNullOrEmpty(pub.ImagenUrl))
+                                {
+                                    <img src="@pub.ImagenUrl" style="height:100px; object-fit:cover;" class="card-img-top" />
+                                }
+                                <div class="card-body">
+                                    <span class="badge bg-success">@pub.Tema</span>
+                                    <b class="d-block mt-1">@pub.Titulo</b>
+                                    <small class="text-muted">@pub.User?.NombreCompleto</small>
+                                </div>
+                            </div>
                         </div>
-                        <hr />
-                        @if (pub.Comentarios != null)
-                        {
-                            @foreach (var c in pub.Comentarios)
-                            {
-                                <p class="mb-1"><b>@(c.User?.NombreCompleto ?? "Usuario"):</b> @c.Texto</p>
-                            }
-                        }
-                        <form asp-action="Comentar" method="post" class="d-flex gap-2 mt-2">
-                            <input type="hidden" name="publicacionId" value="@pub.Id" />
-                            <input name="texto" class="form-control form-control-sm" placeholder="Escribe un comentario..." required />
-                            <button class="btn btn-sm text-white" style="background:#3A8A4E;">Enviar</button>
-                        </form>
-                    </div>
+                    }
                 </div>
-            }
-        }
-    </div>
-
-    @* DERECHA - Nuevo sidebar *@
-    @await Html.PartialAsync("_SidebarQuizaConozcas")
-</div>
-
-<!-- MODAL -->
-
-<div class="modal fade" id="crearModal" tabindex="-1">
-    <div class="modal-dialog">
-        <form class="modal-content" asp-controller="Comunidad" asp-action="Crear" enctype="multipart/form-data" method="post">
-            <div class="modal-header"><h5>Crear publicación</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
-            <div class="modal-body">
-                <input name="Titulo" class="form-control mb-2" placeholder="Título" required />
-                <select name="Tema" class="form-control mb-2"><option>General</option><option>Plagas</option><option>Cosecha</option><option>Mercado</option><option>Técnicas</option></select>
-                <textarea name="Descripcion" class="form-control mb-2" placeholder="Descripción" required></textarea>
-                <input type="file" name="Imagen" class="form-control" accept="image/*" />
             </div>
-            <div class="modal-footer"><button type="submit" class="btn w-100 text-white" style="background:#3A8A4E;">Publicar</button></div>
-        </form>
+        }
+
+        @* KPIs REALES - EN MANZANAS COMO TU MODELO *@
+        <div class="row g-3 mb-4">
+            <div class="col-md-3"><div class="card rounded-4 p-3 text-center shadow-sm border-0"><h4 class="fw-bold m-0">@Model.CantidadTerreno.ToString("N1") Mz</h4><small class="text-muted">Mi Finca</small></div></div>
+            <div class="col-md-3"><div class="card rounded-4 p-3 text-center shadow-sm border-0"><h4 class="fw-bold m-0 text-danger">@Model.AlertasActivas</h4><small class="text-muted">Alertas</small></div></div>
+            <div class="col-md-3"><div class="card rounded-4 p-3 text-center shadow-sm border-0"><h4 class="fw-bold m-0">@Model.TotalProductos</h4><small class="text-muted">En Mercado</small></div></div>
+            <div class="col-md-3"><div class="card rounded-4 p-3 text-center shadow-sm border-0"><h4 class="fw-bold m-0">@Model.NuevosPosts</h4><small class="text-muted">Posts</small></div></div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                @* ALERTAS REALES - Titulo, Zona, Fecha *@
+                @foreach (var alerta in Model.UltimasAlertas)
+                {
+                    <div class="card rounded-4 shadow-sm mb-3" style="border-left: 5px solid #dc3545;">
+                        <div class="card-body d-flex justify-content-between">
+                            <div><b>⚠️ @alerta.Titulo</b><br /><small class="text-muted">@alerta.Zona • @alerta.Fecha.ToString("dd MMM")</small><br /><small>@alerta.Descripcion</small></div>
+                            <a href="/Enfermedades" class="btn btn-sm btn-danger align-self-start">Ver alerta</a>
+                        </div>
+                    </div>
+                }
+
+                @* MERCADO REAL *@
+                <div class="d-flex justify-content-between mb-2"><h5 class="fw-bold">Mercado</h5><a href="/Mercado">Ver todo →</a></div>
+                <div class="row g-3 mb-4">
+                    @foreach (var prod in Model.UltimosProductos)
+                    {
+                        <div class="col-md-4"><div class="card rounded-4 h-100"><img src="@prod.ImagenUrl" class="card-img-top" style="height:120px; object-fit:cover;" /><div class="card-body"><b>@prod.Nombre</b><br /><small class="text-muted">Stock: @prod.Cantidad</small><br />₡@prod.Precio.ToString("N0")</div></div></div>
+                    }
+                </div>
+
+                @* COMUNIDAD REAL *@
+                <div class="d-flex justify-content-between mb-2"><h5 class="fw-bold">Comunidad</h5><a href="/Comunidad">Ver comunidad →</a></div>
+                @foreach (var pub in Model.UltimosPosts)
+                {
+                    <div class="card mb-3 rounded-4 shadow-sm border-0"><div class="card-body"><small class="text-muted">@pub.NombreAutor • @pub.FechaCreacion.ToString("dd MMM")</small><h5 class="mt-2 fw-bold">@pub.Titulo</h5><p>@pub.Descripcion</p></div></div>
+                }
+            </div>
+
+            <div class="col-lg-4">
+                <h5 class="fw-bold">Recursos rápidos</h5>
+                @foreach (var r in Model.RecursosRapidos)
+                {
+                    <a href="@r.Link" target="_blank" class="text-decoration-none text-dark">
+                        <div class="card rounded-4 p-3 mb-2 shadow-sm border-0">
+                            <b>@r.Titulo</b><br /><small class="text-muted">@r.Categoria • @r.Descripcion</small>
+                        </div>
+                    </a>
+                }
+                @await Html.PartialAsync("_SidebarQuizaConozcas")
+            </div>
+        </div>
     </div>
 </div>

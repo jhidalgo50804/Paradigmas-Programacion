@@ -1,6 +1,7 @@
 ﻿@model List<Producto>
 @{
     Layout = "_Layout";
+   
 }
 <div class="d-flex gap-4 mt-3">
     @await Html.PartialAsync("_SidebarUsuario")
@@ -8,7 +9,11 @@
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h3 class="fw-bold">Mercado</h3>
             <button class="btn text-white px-4" style="background:#3A8A4E; border-radius:10px;" data-bs-toggle="modal" data-bs-target="#crearProd">+ Vender producto</button>
+            <a asp-controller="Mercado" asp-action="MisProductos" class="btn text-white px-4" style="background:#3A8A4E; border-radius:10px;"><i class="bi bi-bag-check"></i> Mis productos</a>
+
         </div>
+
+       
         <div class="row">
             @foreach (var p in Model)
             {

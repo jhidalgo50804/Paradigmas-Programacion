@@ -91,4 +91,21 @@ public class AccountController : Controller
         await _userManager.DeleteAsync(user);
         return RedirectToAction("Index", "Home");
     }
+
+
+    // ============ LOGOUT ============
+    [HttpGet]
+    public async Task<IActionResult> Logout()
+    {
+        await _signInManager.SignOutAsync();
+        return RedirectToAction("Login", "Account");
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> LogoutPost()
+    {
+        await _signInManager.SignOutAsync();
+        return RedirectToAction("Login", "Account");
+    }
 }
